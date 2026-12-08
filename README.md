@@ -171,12 +171,12 @@ The pre-1.0 `SQL_*` names and `LOG_PATH` are gone: the deployment env must
 supply `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` and now also
 `DB_DBNAME` (the database name used to be hardcoded to `NDOT`).
 
-`KAFKA_CA_LOCATION` defaults to `strimzi-ca.crt`, resolved relative to the
-container's `/app` working directory — hence the `-v` below mounting the cert
-there read-only. Set `KAFKA_CA_LOCATION` to an absolute path if the cert lives
-elsewhere (a deployment mounting `/etc/viewlive/certs` would do that), or skip
-the mount entirely by supplying `KAFKA_CA_CERT` as an inline PEM string, which
-takes precedence.
+No CA needs configuring for a broker with a publicly signed certificate (the
+VU cluster's `*.kafka.view.live`): with `KAFKA_CA_LOCATION` and `KAFKA_CA_CERT`
+both unset, the system CA store is trusted and the broker's host name is
+verified. Only a broker signed by a private CA (such as a Strimzi cluster CA)
+needs one: mount the file and point `KAFKA_CA_LOCATION` at it, or pass the PEM
+inline in `KAFKA_CA_CERT` (which wins).
 
 ## Local run
 
@@ -198,7 +198,6 @@ builder stage:
 docker build --build-arg GITHUB_TOKEN=$GITHUB_TOKEN -t weather2kafka:0.0 .
 docker run \
   --env-file path/to/1.env \
-  -v $(pwd)/strimzi-ca.crt:/app/strimzi-ca.crt:ro \
   -p 9100:9100 \
   weather2kafka:0.0
 ```
